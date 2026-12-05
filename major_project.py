@@ -1,8 +1,7 @@
 # 1. Imports
 import pandas as pd
-import numpy as np
 
-from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score,
@@ -88,13 +87,14 @@ results_df = pd.DataFrame(
 print("\nModel Comparison:\n", results_df)
 
 # 9. Plot ROC curves
-plt.figure()
+fig, ax = plt.subplots()
 for name, model in models.items():
     y_proba = model.predict_proba(X_test_scaled)[:, 1]
-    RocCurveDisplay.from_predictions(y_test, y_proba, name=name)
+    RocCurveDisplay.from_predictions(y_test, y_proba, name=name, ax=ax)
 
-plt.plot([0, 1], [0, 1], linestyle='--')
-plt.title("ROC Curves")
+ax.plot([0, 1], [0, 1], linestyle='--')
+ax.set_title("ROC Curves")
+ax.legend(loc="lower right")
 plt.show()
 
 # 10. Feature importance for Random Forest

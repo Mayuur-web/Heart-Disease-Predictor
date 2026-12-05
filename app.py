@@ -1,14 +1,23 @@
+from pathlib import Path
+
 import streamlit as st
 import pandas as pd
-import numpy as np
 import joblib
 
-# Load trained model and scaler
-rf = joblib.load("rf_model.pkl")
-scaler = joblib.load("scaler.pkl")
+
+@st.cache_resource
+def load_artifacts():
+    artifact_dir = Path(__file__).resolve().parent
+    model = joblib.load(artifact_dir / "rf_model.pkl")
+    scaler = joblib.load(artifact_dir / "scaler.pkl")
+    return model, scaler
+
+
+rf, scaler = load_artifacts()
 
 st.title("❤️ Heart Disease Prediction App")
 st.write("Enter patient details below to predict the likelihood of heart disease.")
+st.info("For educational purposes only. This prediction is not a diagnosis or a substitute for medical advice.")
 
 # Input fields for each feature
 age = st.number_input("Age", 1, 120, 45)
@@ -22,7 +31,7 @@ thalach = st.number_input("Max Heart Rate Achieved", 60, 220, 150)
 exang = st.selectbox("Exercise-induced Angina", [0, 1])
 oldpeak = st.number_input("ST Depression", 0.0, 10.0, 1.0)
 slope = st.selectbox("Slope of Peak Exercise ST", [0, 1, 2])
-ca = st.selectbox("Number of Major Vessels (0–3)", [0, 1, 2, 3])
+ca = st.selectbox("Number of Major Vessels (0–4)", [0, 1, 2, 3, 4])
 thal = st.selectbox("Thalassemia (0–3)", [0, 1, 2, 3])
 
 # Convert input to DataFrame
@@ -39,7 +48,8 @@ scaled_data = scaler.transform(input_data)
 # Prediction
 if st.button("Predict"):
     prediction = rf.predict(scaled_data)[0]
-    probability = rf.predict_proba(scaled_data)[0][1]
+    positive_class_index = rf.classes_.tolist().index(1)
+    probability = rf.predict_proba(scaled_data)[0][positive_class_index]
 
     if prediction == 1:
         st.error(f"💔 High chance of heart disease. (Probability: {probability:.2f})")

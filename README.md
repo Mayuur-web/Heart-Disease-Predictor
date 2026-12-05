@@ -105,6 +105,8 @@ After clicking **Predict**, you will see:
 - 💔 **High chance of heart disease**
 - Probability score (0–1)
 
+Predictions are for educational purposes only and are not a diagnosis or a substitute for medical advice.
+
 - Live now : [https://heart-disease-predictor-mayuur.streamlit.app/]
 
 ---
